@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using DotRush.Common.Extensions;
 using DotRush.Common.Logging;
 using DotRush.Roslyn.Workspaces.Components;
@@ -12,7 +11,6 @@ public abstract class DotRushWorkspace : SolutionController {
     private MSBuildWorkspace? workspace;
     private ShadowCopyAnalyzerLoader? analyzerLoader;
 
-    protected abstract ReadOnlyDictionary<string, string> WorkspaceProperties { get; }
     protected abstract bool LoadMetadataForReferencedProjects { get; }
     protected abstract bool SkipUnrecognizedProjects { get; }
     protected abstract bool ApplyWorkspaceChanges { get; }
@@ -23,7 +21,7 @@ public abstract class DotRushWorkspace : SolutionController {
         if (workspace != null)
             workspace.Dispose();
 
-        workspace = MSBuildWorkspace.Create(WorkspaceProperties);
+        workspace = MSBuildWorkspace.Create(WorkspaceProperties.Where(it => !string.IsNullOrEmpty(it.Value)).ToDictionary());
         workspace.LoadMetadataForReferencedProjects = LoadMetadataForReferencedProjects;
         workspace.SkipUnrecognizedProjects = SkipUnrecognizedProjects;
         return registrationResult;

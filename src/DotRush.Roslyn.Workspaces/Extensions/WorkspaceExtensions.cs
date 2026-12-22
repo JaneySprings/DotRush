@@ -78,10 +78,10 @@ public static class WorkspaceExtensions {
         return documentIds.Select(documentId => solution.GetAdditionalDocument(documentId)).OfType<AdditionalDocument>().ToArray();
     }
 
-    public static async Task<ProcessResult> RestoreProjectAsync(this MSBuildWorkspace workspace, string projectPath, CancellationToken cancellationToken) {
+    public static async Task<ProcessResult> RestoreProjectAsync(this MSBuildWorkspace _, string projectPath, IDictionary<string, string> properties, CancellationToken cancellationToken) {
         var processInfo = ProcessRunner.CreateProcess(MSBuildLocator.GetMuxerPath(), new Common.Interop.ProcessArgumentBuilder()
             .Append("restore").AppendQuoted(projectPath)
-            .Append(workspace.Properties, kvp => $"-p:{kvp.Key}={kvp.Value}")
+            .Append(properties, kvp => string.IsNullOrEmpty(kvp.Value) ? kvp.Key : $"-p:{kvp.Key}={kvp.Value}")
             .Append("-nodeReuse:false")
             .ToString(), captureOutput: true, displayWindow: false, cancellationToken: cancellationToken
         );

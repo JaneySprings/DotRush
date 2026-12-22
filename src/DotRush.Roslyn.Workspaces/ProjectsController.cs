@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using DotRush.Common;
 using DotRush.Common.Extensions;
 using DotRush.Common.InteropV2;
@@ -12,6 +13,7 @@ namespace DotRush.Roslyn.Workspaces;
 public abstract class ProjectsController {
     protected WorkspaceProgressHandler ProgressHandler { get; } = new WorkspaceProgressHandler();
 
+    protected abstract ReadOnlyDictionary<string, string> WorkspaceProperties { get; }
     protected abstract bool RestoreProjectsBeforeLoading { get; }
     protected abstract bool CompileProjectsAfterLoading { get; }
 
@@ -34,7 +36,7 @@ public abstract class ProjectsController {
             await SafeExtensions.InvokeAsync(async () => {
                 if (RestoreProjectsBeforeLoading) {
                     OnProjectRestoreStarted(path, ProgressHandler.GetProgress());
-                    var result = await workspace.RestoreProjectAsync(path, cancellationToken);
+                    var result = await workspace.RestoreProjectAsync(path, WorkspaceProperties, cancellationToken);
                     OnProjectRestoreCompleted(path, result);
                 }
 

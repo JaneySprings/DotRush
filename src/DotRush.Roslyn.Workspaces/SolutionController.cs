@@ -41,7 +41,7 @@ public abstract class SolutionController : ProjectsController {
 
             if (RestoreProjectsBeforeLoading) {
                 OnProjectRestoreStarted(solutionFilePath, ProgressHandler.GetProgress());
-                var result = await workspace.RestoreProjectAsync(solutionFilePath, cancellationToken);
+                var result = await workspace.RestoreProjectAsync(solutionFilePath, WorkspaceProperties, cancellationToken);
                 ProgressHandler.CompleteOperation();
                 OnProjectRestoreCompleted(solutionFilePath, result);
             }
