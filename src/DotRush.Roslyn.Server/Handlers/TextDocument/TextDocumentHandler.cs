@@ -22,7 +22,7 @@ public class TextDocumentHandler : TextDocumentHandlerBase {
 
     protected override Task Handle(DidOpenTextDocumentParams request, CancellationToken token) {
         var filePath = request.TextDocument.Uri.FileSystemPath;
-        workspaceService.UpdateDocument(filePath);
+        workspaceService.UpdateDocument(filePath, request.TextDocument.Text);
         codeAnalysisService.RequestDiagnosticsPublishing(filePath, workspaceService);
         return Task.CompletedTask;
     }
@@ -35,6 +35,9 @@ public class TextDocumentHandler : TextDocumentHandlerBase {
         return Task.CompletedTask;
     }
     protected override Task Handle(DidCloseTextDocumentParams request, CancellationToken token) {
+        var filePath = request.TextDocument.Uri.FileSystemPath;
+        workspaceService.UpdateDocument(filePath);
+        codeAnalysisService.RequestDiagnosticsPublishing(filePath, workspaceService);
         return Task.CompletedTask;
     }
 }

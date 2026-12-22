@@ -36,7 +36,12 @@ public class ReferenceHandler : ReferenceHandlerBase {
             if (symbol == null)
                 continue;
 
-            var referenceSpans = await navigationService.FindReferencesAsync(symbol, cancellationToken);
+            if (request.Context?.IncludeDeclaration == true && symbol.Locations.Any(x => x.IsInSource)) {
+                var definitionSpans = await navigationService.FindDefinitionsAsync(symbol, document.Project, cancellationToken);
+                result.AddRange(definitionSpans.Select(x => x.ToLocation()));
+            }
+
+            var referenceSpans = await navigationService.FindReferencesAsync(symbol, document.Project.Solution, cancellationToken);
             result.AddRange(referenceSpans.Select(x => x.ToLocation()));
         }
 

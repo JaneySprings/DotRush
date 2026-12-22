@@ -21,8 +21,8 @@ public class NavigationService : IClearable {
     public Task<List<FileLinePositionSpan>> FindDefinitionsAsync(ISymbol symbol, Project project, CancellationToken cancellationToken) {
         return navigationHost.FindDefinitionsAsync(symbol, project, cancellationToken);
     }
-    public Task<List<FileLinePositionSpan>> FindReferencesAsync(ISymbol symbol, CancellationToken cancellationToken) {
-        return navigationHost.FindReferencesAsync(symbol, cancellationToken);
+    public Task<List<FileLinePositionSpan>> FindReferencesAsync(ISymbol symbol, Solution solution, CancellationToken cancellationToken) {
+        return navigationHost.FindReferencesAsync(symbol, solution, cancellationToken);
     }
     public Task<FileLinePositionSpan?> EmitCompilerGeneratedFileAsync(Location location, Project project, CancellationToken cancellationToken) {
         return navigationHost.EmitCompilerGeneratedFileAsync(location, project, cancellationToken);

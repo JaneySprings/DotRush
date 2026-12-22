@@ -53,12 +53,9 @@ public class NavigationHost : IClearable {
 
         return result;
     }
-    public async Task<List<FileLinePositionSpan>> FindReferencesAsync(ISymbol symbol, CancellationToken cancellationToken) {
+    public async Task<List<FileLinePositionSpan>> FindReferencesAsync(ISymbol symbol, Solution solution, CancellationToken cancellationToken) {
         var result = new List<FileLinePositionSpan>();
-        if (Solution == null)
-            return result;
-
-        var referencedSymbols = await SymbolFinder.FindReferencesAsync(symbol, Solution, cancellationToken);
+        var referencedSymbols = await SymbolFinder.FindReferencesAsync(symbol, solution, cancellationToken);
         var referenceLocations = referencedSymbols.SelectMany(it => it.Locations);
         if (symbol is IMethodSymbol methodSymbol) {
             if (methodSymbol.MethodKind == MethodKind.PropertyGet)

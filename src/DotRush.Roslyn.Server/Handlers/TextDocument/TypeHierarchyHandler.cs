@@ -62,7 +62,8 @@ public class TypeHierarchyHandler : TypeHierarchyHandlerBase {
         return Task.FromResult<List<TypeHierarchyItem>?>(result);
     }
     protected override async Task<List<TypeHierarchyItem>?> Handle(TypeHierarchySubtypesParams typeHierarchySubtypesParams, CancellationToken cancellationToken) {
-        if (typeHierarchySubtypesParams.Item.Data?.Value == null || navigationService.HostSolution == null)
+        var solution = navigationService.GetRequiredSolution(typeHierarchySubtypesParams.Item.Uri.FileSystemPath);
+        if (typeHierarchySubtypesParams.Item.Data?.Value == null || solution == null)
             return null;
 
         var result = new List<TypeHierarchyItem>();
@@ -70,15 +71,15 @@ public class TypeHierarchyHandler : TypeHierarchyHandlerBase {
         if (symbol == null || symbol is not INamedTypeSymbol namedTypeSymbol)
             return null;
 
-        var subtypes = await SymbolFinder.FindDerivedInterfacesAsync(namedTypeSymbol, navigationService.HostSolution, transitive: false, cancellationToken: cancellationToken).ConfigureAwait(false);
+        var subtypes = await SymbolFinder.FindDerivedInterfacesAsync(namedTypeSymbol, solution, transitive: false, cancellationToken: cancellationToken).ConfigureAwait(false);
         foreach (var subtype in subtypes)
             result.Add(CreateTypeHierarchyItem(subtype, typeHierarchySubtypesParams.Item));
 
-        subtypes = await SymbolFinder.FindDerivedClassesAsync(namedTypeSymbol, navigationService.HostSolution, transitive: false, cancellationToken: cancellationToken).ConfigureAwait(false);
+        subtypes = await SymbolFinder.FindDerivedClassesAsync(namedTypeSymbol, solution, transitive: false, cancellationToken: cancellationToken).ConfigureAwait(false);
         foreach (var subtype in subtypes)
             result.Add(CreateTypeHierarchyItem(subtype, typeHierarchySubtypesParams.Item));
 
-        subtypes = await SymbolFinder.FindImplementationsAsync(namedTypeSymbol, navigationService.HostSolution, transitive: false, cancellationToken: cancellationToken).ConfigureAwait(false);
+        subtypes = await SymbolFinder.FindImplementationsAsync(namedTypeSymbol, solution, transitive: false, cancellationToken: cancellationToken).ConfigureAwait(false);
         foreach (var subtype in subtypes)
             result.Add(CreateTypeHierarchyItem(subtype, typeHierarchySubtypesParams.Item));
 

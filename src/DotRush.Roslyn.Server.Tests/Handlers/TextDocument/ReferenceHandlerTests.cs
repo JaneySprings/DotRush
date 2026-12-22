@@ -56,6 +56,67 @@ class MyClass2 {
     }
 
     [Test]
+    public async Task IncludeDeclarationTest() {
+        var documentPath = CreateDocument(nameof(ReferenceHandlerTests), @"
+namespace Tests;
+
+class MyClass {
+    public event EventHandler? Changed;
+    void Raise() {
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+}
+");
+
+        var result = await handler.Handle(new ReferenceParams() {
+            TextDocument = documentPath.CreateDocumentId(),
+            Position = PositionExtensions.CreatePosition(4, 34),
+            Context = new ReferenceContext { IncludeDeclaration = true }
+        }, CancellationToken.None);
+
+        Assert.That(result, Has.Count.EqualTo(2));
+        Assert.That(result, Has.One.Matches<Location>(it => it.Range == PositionExtensions.CreateRange(4, 31, 4, 38)));
+        Assert.That(result, Has.One.Matches<Location>(it => it.Range == PositionExtensions.CreateRange(6, 8, 6, 15)));
+
+        result = await handler.Handle(new ReferenceParams() {
+            TextDocument = documentPath.CreateDocumentId(),
+            Position = PositionExtensions.CreatePosition(4, 34),
+            Context = new ReferenceContext { IncludeDeclaration = false }
+        }, CancellationToken.None);
+
+        Assert.That(result, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public async Task DecompiledSymbolReferenceTest() {
+        var documentPath = CreateDocument(nameof(ReferenceHandlerTests), @"
+namespace Tests;
+
+class MyClass {
+    void Method() {
+        Console.WriteLine();
+    }
+}
+");
+        var request = new ReferenceParams() {
+            TextDocument = documentPath.CreateDocumentId(),
+            Position = PositionExtensions.CreatePosition(5, 18)
+        };
+
+        var result = await handler.Handle(request, CancellationToken.None);
+        Assert.That(result, Has.Count.EqualTo(1));
+
+        var definitions = await new DefinitionHandlerMock(navigationService).Handle(new DefinitionParams() {
+            TextDocument = request.TextDocument,
+            Position = request.Position
+        }, CancellationToken.None);
+        Assert.That(definitions, Is.Not.Empty);
+
+        result = await handler.Handle(request, CancellationToken.None);
+        Assert.That(result, Has.Count.EqualTo(1));
+    }
+
+    [Test]
     public async Task PropertyGetReferenceTest() {
         var documentPath = CreateDocument(nameof(ReferenceHandlerTests), @"
 namespace Tests;
