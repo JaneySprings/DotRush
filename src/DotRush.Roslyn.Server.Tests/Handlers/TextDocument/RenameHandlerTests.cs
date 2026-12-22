@@ -47,8 +47,8 @@ class RenameHandlerTest {
         Assert.That(result.Changes, Has.Count.EqualTo(1));
         var changes = result.Changes[documentPath];
         Assert.That(changes, Has.Count.EqualTo(2));
-        Assert.That(changes, Has.One.Matches<TextEdit>(x => x.NewText == "New" && x.Range == PositionExtensions.CreateRange(4, 18, 4, 18)));
-        Assert.That(changes, Has.One.Matches<TextEdit>(x => x.NewText == "New" && x.Range == PositionExtensions.CreateRange(6, 27, 6, 27)));
+        Assert.That(changes, Has.One.Matches<TextEdit>(x => x?.NewText == "New" && x.Range == PositionExtensions.CreateRange(4, 18, 4, 18)));
+        Assert.That(changes, Has.One.Matches<TextEdit>(x => x?.NewText == "New" && x.Range == PositionExtensions.CreateRange(6, 27, 6, 27)));
     }
     [Test]
     public async Task PrepareRenameTest() {
@@ -89,12 +89,12 @@ class RenameHandlerTest {
         }, CancellationToken.None).ConfigureAwait(false);
         Assert.That(edit, Is.Null);
 
-        var exception = Assert.ThrowsAsync<ProtocolException>(() => handler.Handle(new RenameParams() {
+        var exception = await Assert.ThrowsAsync<ProtocolException>(() => handler.Handle(new RenameParams() {
             TextDocument = documentPath.CreateDocumentId(),
             Position = PositionExtensions.CreatePosition(4, 10),
             NewName = "1 bad name"
-        }, CancellationToken.None));
-        Assert.That(exception.Message, Is.EqualTo("'1 bad name' is not a valid identifier."));
+        }, CancellationToken.None)).ConfigureAwait(false);
+        Assert.That(exception?.Message, Is.EqualTo("'1 bad name' is not a valid identifier."));
     }
     [Test]
     public async Task RenameSymbolInsideDirectivesTest() {

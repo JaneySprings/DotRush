@@ -30,8 +30,8 @@ public class CodeActionHandlerTests : MultitargetProjectFixture {
     }
 
     [Test]
-    public void ResolveOutdatedCodeActionTest() {
-        var exception = Assert.ThrowsAsync<ProtocolException>(() => handler.Resolve(new CodeAction { Title = "Outdated", Data = -1 }, CancellationToken.None));
+    public async Task ResolveOutdatedCodeActionTest() {
+        var exception = await Assert.ThrowsAsync<ProtocolException>(() => handler.Resolve(new CodeAction { Title = "Outdated", Data = -1 }, CancellationToken.None));
         Assert.That(exception.Message, Is.EqualTo(Resources.CodeActionOutdated));
     }
 

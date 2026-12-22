@@ -323,8 +323,8 @@ public class LanguageServerTests {
         Assert.That(request.TryGetProperty("params", out _), Is.False);
 
         await SendAsync($@"{{""jsonrpc"":""2.0"",""id"":{request.GetProperty("id").GetRawText()},""error"":{{""code"":-32601,""message"":""Unhandled method""}}}}").ConfigureAwait(false);
-        var exception = Assert.ThrowsAsync<ProtocolException>(() => failedTask.WaitAsync(timeout));
-        Assert.That(exception.Code, Is.EqualTo(ErrorCodes.MethodNotFound));
+        var exception = await Assert.ThrowsAsync<ProtocolException>(() => failedTask.WaitAsync(timeout)).ConfigureAwait(false);
+        Assert.That(exception?.Code, Is.EqualTo(ErrorCodes.MethodNotFound));
         Assert.That(exception.Message, Is.EqualTo("Unhandled method"));
     }
     [Test]

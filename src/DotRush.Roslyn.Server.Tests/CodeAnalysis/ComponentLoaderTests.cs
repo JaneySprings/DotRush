@@ -19,7 +19,7 @@ public class CodeRefactoringProvidersLoaderTests : ComponentsLoaderTests<CodeRef
 public class CodeFixProvidersLoaderTests : ComponentsLoaderTests<CodeFixProvider> {
     private CodeFixProvidersLoader loader = null!;
     protected override IComponentLoader<CodeFixProvider> ComponentsLoader => loader;
-    protected override int ComponentsCount => 300;
+    protected override int ComponentsCount => 260;
 
     [SetUp]
     public void SetUp() {

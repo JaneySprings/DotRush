@@ -109,8 +109,8 @@ public class TestClass {
 
         Assert.That(result, Is.Not.Null);
         Assert.That(result, Has.Count.EqualTo(3));
-        Assert.That(result, Has.One.Matches<InlayHint>(h => h.Label == "name: "));
-        Assert.That(result, Has.One.Matches<InlayHint>(h => h.Label == "age: "));
+        Assert.That(result, Has.One.Matches<InlayHint>(h => h?.Label == "name: "));
+        Assert.That(result, Has.One.Matches<InlayHint>(h => h?.Label == "age: "));
 
         var personHint = result.FirstOrDefault(h => h.Label == "Person?");
         Assert.That(personHint, Is.Not.Null);
@@ -149,9 +149,9 @@ public class TestClass {
 
         Assert.That(result, Is.Not.Null);
         Assert.That(result, Has.Count.EqualTo(5));
-        Assert.That(result, Has.One.Matches<InlayHint>(h => h.Label == ("IEnumerable<int>?")));
-        Assert.That(result, Has.One.Matches<InlayHint>(h => h.Label == ("predicate: ")));
-        Assert.That(result, Has.One.Matches<InlayHint>(h => h.Label == ("selector: ")));
+        Assert.That(result, Has.One.Matches<InlayHint>(h => h?.Label == ("IEnumerable<int>?")));
+        Assert.That(result, Has.One.Matches<InlayHint>(h => h?.Label == ("predicate: ")));
+        Assert.That(result, Has.One.Matches<InlayHint>(h => h?.Label == ("selector: ")));
 
         var intHint = result.FirstOrDefault(h => h.Label == ("int "));
         Assert.That(intHint, Is.Not.Null);
@@ -218,7 +218,7 @@ class MyClass2 {}
 
         Assert.That(result, Is.Not.Null);
         Assert.That(result, Has.Count.EqualTo(2));
-        Assert.That(result, Has.One.Matches<InlayHint>(h => h.Label == ("MyClass?")));
-        Assert.That(result, Has.One.Matches<InlayHint>(h => h.Label == ("MyClass2?")));
+        Assert.That(result, Has.One.Matches<InlayHint>(h => h?.Label == ("MyClass?")));
+        Assert.That(result, Has.One.Matches<InlayHint>(h => h?.Label == ("MyClass2?")));
     }
 }

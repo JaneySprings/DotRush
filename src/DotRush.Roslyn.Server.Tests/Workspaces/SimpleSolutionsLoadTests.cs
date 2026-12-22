@@ -27,8 +27,8 @@ public class SimpleSolutionsLoadTests : SimpleWorkspaceFixture {
         await Workspace.LoadAsync(new[] { solutionPath }, CancellationToken.None).ConfigureAwait(false);
 
         Assert.That(Workspace.Solution!.Projects.Count(), Is.EqualTo(2));
-        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p.Name == "MyProject2"));
-        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p.Name == "MyProject"));
+        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p?.Name == "MyProject2"));
+        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p?.Name == "MyProject"));
     }
     [Test]
     public async Task LoadSingleProjectsWithFilterTest() {
@@ -51,8 +51,8 @@ public class SimpleSolutionsLoadTests : SimpleWorkspaceFixture {
         await Workspace.LoadAsync(new[] { solutionPath }, CancellationToken.None).ConfigureAwait(false);
 
         Assert.That(Workspace.Solution!.Projects.Count(), Is.EqualTo(2));
-        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p.Name == "MyProject2"));
-        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p.Name == "MyProject"));
+        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p?.Name == "MyProject2"));
+        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p?.Name == "MyProject"));
     }
     [Test]
     public async Task LoadSingleProjectWithRelativePathTest() {
@@ -75,8 +75,8 @@ public class SimpleSolutionsLoadTests : SimpleWorkspaceFixture {
         Assert.That(Workspace.Solution!.Projects.Count(), Is.EqualTo(2));
 
         var (tfm1, tfm2) = GetTFMs(MultiTFM);
-        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p.Name == $"MyProject({tfm1})"));
-        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p.Name == $"MyProject({tfm2})"));
+        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p?.Name == $"MyProject({tfm1})"));
+        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p?.Name == $"MyProject({tfm2})"));
     }
     [Test]
     public async Task LoadMultitargetProjectsTest() {
@@ -88,10 +88,10 @@ public class SimpleSolutionsLoadTests : SimpleWorkspaceFixture {
         Assert.That(Workspace.Solution!.Projects.Count(), Is.EqualTo(4));
 
         var (tfm1, tfm2) = GetTFMs(MultiTFM);
-        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p.Name == $"MyProject2({tfm1})"));
-        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p.Name == $"MyProject2({tfm2})"));
-        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p.Name == $"MyProject({tfm1})"));
-        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p.Name == $"MyProject({tfm2})"));
+        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p?.Name == $"MyProject2({tfm1})"));
+        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p?.Name == $"MyProject2({tfm2})"));
+        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p?.Name == $"MyProject({tfm1})"));
+        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p?.Name == $"MyProject({tfm2})"));
     }
 
     [Test]
@@ -103,8 +103,8 @@ public class SimpleSolutionsLoadTests : SimpleWorkspaceFixture {
         await Workspace.LoadAsync(new[] { solutionPath, project2Path }, CancellationToken.None).ConfigureAwait(false);
 
         Assert.That(Workspace.Solution!.Projects.Count(), Is.EqualTo(2));
-        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p.Name == "MyProject"));
-        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p.Name == "MyProject2"));
+        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p?.Name == "MyProject"));
+        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p?.Name == "MyProject2"));
     }
     [Test]
     public async Task LoadSolutionsTest() {
@@ -116,16 +116,16 @@ public class SimpleSolutionsLoadTests : SimpleWorkspaceFixture {
         await Workspace.LoadAsync(new[] { solution1Path, solution2Path }, CancellationToken.None).ConfigureAwait(false);
 
         Assert.That(Workspace.Solution!.Projects.Count(), Is.EqualTo(2));
-        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p.Name == "MyProject"));
-        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p.Name == "MyProject2"));
+        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p?.Name == "MyProject"));
+        Assert.That(Workspace.Solution.Projects, Has.One.Matches<Project>(p => p?.Name == "MyProject2"));
     }
 
     [Test]
-    public void ErrorOnRestoreTest() {
+    public async Task ErrorOnRestoreTest() {
         var projectPath = CreateProject("MyProject", "MyError>/<", "Exe");
         var solutionPath = CreateSolution("MySolution", projectPath);
 
-        Assert.ThrowsAsync<XmlException>(async () => await Workspace.LoadAsync(new[] { projectPath }, CancellationToken.None).ConfigureAwait(false));
+        await Assert.ThrowsAsync<XmlException>(async () => await Workspace.LoadAsync(new[] { projectPath }, CancellationToken.None).ConfigureAwait(false)).ConfigureAwait(false);
     }
     // [Test] // https://github.com/dotnet/msbuild/issues/10266
     // public void CheckMSBuildWorkspaceSlnxSupportTest() {
