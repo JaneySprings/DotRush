@@ -81,7 +81,7 @@ Task("vsix")
 	.IsDependentOn("diagnostics")
 	.Does(() => {
 		var output = _Path.Combine(ArtifactsDirectory, $"DotRush.v{version}.vsix");
-		ExecuteCommand("npm", "ci");
+		ExecuteCommand("npm", "ci --ignore-scripts");
 		ExecuteCommand("npx", $"--yes=false vsce package --out {output} --no-update-package-json {version}");
 	});
 
